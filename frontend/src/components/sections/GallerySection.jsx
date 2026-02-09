@@ -1,17 +1,17 @@
 import { useState } from 'react';
 import { useScrollReveal } from '../../hooks/useScrollReveal';
-import { eventGallery, eventCategories } from '../../data/mock';
+import { eventCategories } from '../../data/mock';
 import { Dialog, DialogContent, DialogTitle } from '../ui/dialog';
 import { X } from 'lucide-react';
 
-export const GallerySection = () => {
+export const GallerySection = ({ events = [] }) => {
   const [activeCategory, setActiveCategory] = useState('todos');
   const [selectedImage, setSelectedImage] = useState(null);
   const [sectionRef, isVisible] = useScrollReveal();
 
   const filteredEvents = activeCategory === 'todos'
-    ? eventGallery
-    : eventGallery.filter(e => e.category === activeCategory);
+    ? events
+    : events.filter(e => e.category === activeCategory);
 
   return (
     <section id="galeria" className="py-28 lg:py-36" style={{ backgroundColor: '#FAF7F2' }}>
