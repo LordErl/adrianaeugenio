@@ -104,9 +104,7 @@ export const GallerySection = () => {
       {/* Lightbox */}
       <Dialog open={!!selectedImage} onOpenChange={() => setSelectedImage(null)}>
         <DialogContent className="max-w-4xl p-0 border-0 overflow-hidden bg-transparent shadow-2xl">
-          <VisuallyHidden.Root>
-            <DialogTitle>{selectedImage?.title || 'Imagem do evento'}</DialogTitle>
-          </VisuallyHidden.Root>
+          <DialogTitle className="sr-only">{selectedImage?.title || 'Imagem do evento'}</DialogTitle>
           {selectedImage && (
             <div className="relative">
               <img
