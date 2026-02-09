@@ -1,8 +1,7 @@
 import { useScrollReveal } from '../../hooks/useScrollReveal';
-import { testimonials } from '../../data/mock';
 import { Quote, Star } from 'lucide-react';
 
-export const TestimonialsSection = () => {
+export const TestimonialsSection = ({ items = [] }) => {
   const [sectionRef, isVisible] = useScrollReveal();
 
   return (
