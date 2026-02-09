@@ -1,16 +1,16 @@
 import { useState } from 'react';
 import { useScrollReveal } from '../../hooks/useScrollReveal';
-import { menuItems, menuCategories } from '../../data/mock';
+import { menuCategories } from '../../data/mock';
 import { Badge } from '../ui/badge';
 import { Leaf } from 'lucide-react';
 
-export const MenuSection = () => {
+export const MenuSection = ({ items = [] }) => {
   const [activeCategory, setActiveCategory] = useState('todos');
   const [sectionRef, isVisible] = useScrollReveal();
 
   const filteredItems = activeCategory === 'todos'
-    ? menuItems
-    : menuItems.filter(item => item.category === activeCategory);
+    ? items
+    : items.filter(item => item.category === activeCategory);
 
   return (
     <section id="cardapio" className="py-28 lg:py-36" style={{ backgroundColor: '#FFFFFF' }}>
