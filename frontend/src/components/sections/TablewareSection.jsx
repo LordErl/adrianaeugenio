@@ -42,7 +42,7 @@ export const TablewareSection = ({ items = [] }) => {
 
           {/* Collections grid */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {tableware.map((collection, index) => (
+            {items.map((collection, index) => (
               <div
                 key={collection.id}
                 className="group relative"
