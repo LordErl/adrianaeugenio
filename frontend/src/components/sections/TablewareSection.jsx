@@ -1,10 +1,9 @@
 import { useScrollReveal } from '../../hooks/useScrollReveal';
-import { tableware } from '../../data/mock';
 import { siteConfig } from '../../data/mock';
 import { Button } from '../ui/button';
 import { Check } from 'lucide-react';
 
-export const TablewareSection = () => {
+export const TablewareSection = ({ items = [] }) => {
   const [sectionRef, isVisible] = useScrollReveal();
 
   const openWhatsApp = () => {
