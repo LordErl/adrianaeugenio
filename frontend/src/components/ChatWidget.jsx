@@ -1,8 +1,10 @@
 import { useState, useRef, useEffect } from 'react';
+import axios from 'axios';
 import { MessageCircle, X, Send, ArrowRight } from 'lucide-react';
-import { Button } from './ui/button';
 import { Input } from './ui/input';
-import { chatResponses, siteConfig } from '../data/mock';
+import { siteConfig } from '../data/mock';
+
+const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
 const quickActions = [
   { label: 'Cardápio', key: 'menu' },
@@ -14,39 +16,40 @@ const quickActions = [
 export const ChatWidget = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState([
-    { type: 'bot', text: chatResponses.greeting }
+    { type: 'bot', text: 'Olá! Sou a assistente virtual do Adriana Eugênio Buffet. Como posso ajudar você a criar uma experiência gastronômica inesquecível?' }
   ]);
   const [input, setInput] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [sessionId, setSessionId] = useState(null);
   const messagesEndRef = useRef(null);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
-  const sendMessage = (text) => {
-    if (!text.trim()) return;
+  const sendMessage = async (text) => {
+    if (!text.trim() || loading) return;
 
-    // Add user message
     setMessages(prev => [...prev, { type: 'user', text }]);
     setInput('');
+    setLoading(true);
 
-    // Mock AI response - will be replaced by backend
-    setTimeout(() => {
-      const lowerText = text.toLowerCase();
-      let response = chatResponses.default;
+    try {
+      const response = await axios.post(`${API}/chat`, {
+        message: text,
+        session_id: sessionId
+      });
 
-      if (lowerText.includes('cardápio') || lowerText.includes('menu') || lowerText.includes('prato')) {
-        response = chatResponses.menu;
-      } else if (lowerText.includes('preço') || lowerText.includes('valor') || lowerText.includes('orçamento') || lowerText.includes('custo')) {
-        response = chatResponses.pricing;
-      } else if (lowerText.includes('louça') || lowerText.includes('talher') || lowerText.includes('bandeja')) {
-        response = chatResponses.tableware;
-      } else if (lowerText.includes('data') || lowerText.includes('dispon') || lowerText.includes('agenda')) {
-        response = chatResponses.availability;
-      }
-
-      setMessages(prev => [...prev, { type: 'bot', text: response }]);
-    }, 800);
+      setMessages(prev => [...prev, { type: 'bot', text: response.data.response }]);
+      if (response.data.session_id) setSessionId(response.data.session_id);
+    } catch {
+      setMessages(prev => [...prev, {
+        type: 'bot',
+        text: 'Que ótima pergunta! Para uma resposta mais personalizada, recomendo falar diretamente com nossa equipe pelo WhatsApp: +55 63 99133-8936'
+      }]);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleSubmit = (e) => {
@@ -71,7 +74,6 @@ export const ChatWidget = () => {
           style={{ backgroundColor: '#1B4332' }}
         >
           <MessageCircle size={22} strokeWidth={1.5} style={{ color: '#FAF7F2' }} />
-          {/* Pulse ring */}
           <span
             className="absolute inset-0 rounded-full animate-ping"
             style={{ backgroundColor: 'rgba(27,67,50,0.3)' }}
@@ -108,9 +110,7 @@ export const ChatWidget = () => {
                 className={`flex ${msg.type === 'user' ? 'justify-end' : 'justify-start'}`}
               >
                 <div
-                  className={`max-w-[80%] px-4 py-3 text-sm font-light leading-relaxed rounded-sm ${
-                    msg.type === 'user' ? '' : ''
-                  }`}
+                  className="max-w-[80%] px-4 py-3 text-sm font-light leading-relaxed rounded-sm"
                   style={
                     msg.type === 'user'
                       ? { backgroundColor: '#1B4332', color: '#FAF7F2' }
@@ -121,6 +121,17 @@ export const ChatWidget = () => {
                 </div>
               </div>
             ))}
+            {loading && (
+              <div className="flex justify-start">
+                <div className="px-4 py-3 rounded-sm" style={{ backgroundColor: '#FAF7F2' }}>
+                  <div className="flex gap-1">
+                    <span className="w-1.5 h-1.5 rounded-full animate-bounce" style={{ backgroundColor: '#C9A96E', animationDelay: '0ms' }} />
+                    <span className="w-1.5 h-1.5 rounded-full animate-bounce" style={{ backgroundColor: '#C9A96E', animationDelay: '150ms' }} />
+                    <span className="w-1.5 h-1.5 rounded-full animate-bounce" style={{ backgroundColor: '#C9A96E', animationDelay: '300ms' }} />
+                  </div>
+                </div>
+              </div>
+            )}
             <div ref={messagesEndRef} />
           </div>
 
@@ -130,7 +141,8 @@ export const ChatWidget = () => {
               <button
                 key={action.key}
                 onClick={() => sendMessage(action.label)}
-                className="text-[10px] uppercase tracking-wider px-3 py-1.5 rounded-none border transition-all duration-300"
+                disabled={loading}
+                className="text-[10px] uppercase tracking-wider px-3 py-1.5 rounded-none border transition-all duration-300 disabled:opacity-50"
                 style={{ borderColor: 'rgba(201,169,110,0.3)', color: '#1B4332' }}
                 onMouseEnter={(e) => {
                   e.target.style.backgroundColor = '#1B4332';
@@ -154,12 +166,14 @@ export const ChatWidget = () => {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Escreva sua mensagem..."
+              disabled={loading}
               className="rounded-none flex-1 h-10 text-sm border"
               style={{ borderColor: 'rgba(201,169,110,0.3)' }}
             />
             <button
               type="submit"
-              className="w-10 h-10 flex items-center justify-center rounded-none transition-all duration-300"
+              disabled={loading}
+              className="w-10 h-10 flex items-center justify-center rounded-none transition-all duration-300 disabled:opacity-50"
               style={{ backgroundColor: '#1B4332', color: '#FAF7F2' }}
             >
               <Send size={14} />
