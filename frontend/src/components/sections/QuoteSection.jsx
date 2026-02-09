@@ -1,6 +1,7 @@
 import { useState } from 'react';
+import axios from 'axios';
 import { useScrollReveal } from '../../hooks/useScrollReveal';
-import { eventTypes, serviceTypes, bookedDates, siteConfig } from '../../data/mock';
+import { eventTypes, serviceTypes, siteConfig } from '../../data/mock';
 import { Calendar } from '../ui/calendar';
 import { Input } from '../ui/input';
 import { Label } from '../ui/label';
