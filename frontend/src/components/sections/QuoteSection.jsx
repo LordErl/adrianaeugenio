@@ -17,7 +17,7 @@ import {
 import { CalendarDays, Users, MapPin, Send, Sparkles, Phone } from 'lucide-react';
 import { toast } from 'sonner';
 
-export const QuoteSection = () => {
+export const QuoteSection = ({ bookedDates = [] }) => {
   const [sectionRef, isVisible] = useScrollReveal();
   const [selectedDate, setSelectedDate] = useState(undefined);
   const [step, setStep] = useState(1);
