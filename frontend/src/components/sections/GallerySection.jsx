@@ -3,7 +3,6 @@ import { useScrollReveal } from '../../hooks/useScrollReveal';
 import { eventGallery, eventCategories } from '../../data/mock';
 import { Dialog, DialogContent, DialogTitle } from '../ui/dialog';
 import { X } from 'lucide-react';
-import * as VisuallyHidden from '@radix-ui/react-visually-hidden';
 
 export const GallerySection = () => {
   const [activeCategory, setActiveCategory] = useState('todos');
